@@ -13,7 +13,7 @@ Direct slices are built in a normal session. Loop slices use `/draft-spec`, then
 | S012 | First admin seed, user approval, roles, deactivation, server-side permission checks | loop | S010 | 0010, 0011 | draft |
 | S020 | Chem service: parse, standardize parent, change flags, hash layers, non-standardizable fallback | loop | S003 | 0002 | draft |
 | S021 | Chem service: undefined-stereo detection, declarations, escape labels, stereo category | loop | S020 | 0004 | draft |
-| S022 | Salt and solvent dictionary (seed + admin edits); salt-form detection and stoichiometry | loop | S020, S012 | 0003 | draft |
+| S022 | Salt and solvent dictionary (seed migration, read from the database); salt-form detection and stoichiometry | loop | S020 | 0003 | draft |
 | S023 | Registration service: compound, salt form, batch, IDs, idempotency key, concurrency constraints | loop | S021, S022 | 0002-0006 | draft |
 | S024 | Registration form by SMILES or molfile: flags, declarations, duplicate confirmation | loop | S023 | 0004, 0005 | draft |
 | S025 | Structure drawing (Ketcher) in the registration form | loop | S024 | 0001 | draft |
