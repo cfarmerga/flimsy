@@ -7,9 +7,9 @@ Add one feature at a time, and note what it caught or cost.
 | Decisions | Plan mode; then an agent team debating compound identity | |
 | S001-S003 | Permissions; watch the quality gate switch on after S001 | |
 | S010-S012 | `/draft-spec`, `/build-slice`, security-reviewer | |
-| S020-S024 | chem-reviewer and its project memory | |
+| S020-S027 | chem-reviewer and its project memory | |
 | S030-S031 | A dynamic workflow; parallel worktrees | |
-| S040-S043 | `/loop`, then Desktop, then cloud schedules | |
+| S040-S047 | `/loop`, then Desktop, then cloud schedules | |
 | S050+ | Unattended progress; package `.claude/` as a plugin | |
 
 ## Agent team debate
