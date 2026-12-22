@@ -3,23 +3,30 @@
 Status: `draft` -> `ready` -> `in-review` -> `done`. **Only Chris sets `ready` or `done`.**
 Direct slices are built in a normal session. Loop slices use `/draft-spec`, then `/build-slice`.
 
-| ID | Slice | Mode | Depends on | Status |
-|---|---|---|---|---|
-| S001 | pnpm workspace, Next.js app, Vitest, `check` and `test:acceptance` scripts | direct | ADRs | draft |
-| S002 | Docker Compose: Postgres + RDKit cartridge, chem service, health checks, migrations | direct | S001 | draft |
-| S003 | CI runs all checks; flags PRs touching specs, `.claude/`, or existing acceptance tests | direct | S002 | draft |
-| S010 | Local sign-up, sign-in, sign-out, email verification | loop | S003 | draft |
-| S011 | Google sign-in and account linking | loop | S010 | draft |
-| S012 | Roles and server-side authorization | loop | S010 | draft |
-| S020 | Chem service: parse, standardize, hash | loop | S003 | draft |
-| S021 | Register one compound by SMILES or molfile, with duplicate handling | loop | S012, S020 | draft |
-| S022 | Structure drawing in the registration form | loop | S021 | draft |
-| S023 | Salt forms and batches | loop | S021 | draft |
-| S024 | Compound page, list, exact and substructure search | loop | S021 | draft |
-| S030 | Upload and validate SDF/CSV with a per-row preview | loop | S023 | draft |
-| S031 | Commit valid rows; safe retry; downloadable error report | loop | S030 | draft |
-| S040 | Locations and single container creation | loop | S023 | draft |
-| S041 | Container CSV import with preview | loop | S040 | draft |
-| S042 | Move, check out, adjust amount, dispose, with full history | loop | S040 | draft |
-| S043 | Container search by barcode, compound and location | loop | S040 | draft |
-| S050 | Experiment results: domain interview and split into slices | direct | S042 | draft |
+| ID | Slice | Mode | Depends on | ADRs | Status |
+|---|---|---|---|---|---|
+| S001 | pnpm workspace, Next.js app, Vitest, `check` and `test:acceptance` scripts | direct | ADRs accepted | 0001 | draft |
+| S002 | Docker Compose: Postgres + RDKit cartridge, chem service skeleton, Mailpit, health checks, dbmate migrations | direct | S001 | 0001 | draft |
+| S003 | CI runs all checks; flags PRs touching specs, `.claude/`, or existing acceptance tests | direct | S002 | | draft |
+| S010 | Local sign-up, email verification, sign-in, sign-out; new accounts are pending | loop | S003 | 0011 | draft |
+| S011 | Google sign-in and linking to a verified local account | loop | S010 | 0011 | draft |
+| S012 | First admin seed, user approval, roles, deactivation, server-side permission checks | loop | S010 | 0010, 0011 | draft |
+| S020 | Chem service: parse, standardize parent, change flags, hash layers, non-standardizable fallback | loop | S003 | 0002 | draft |
+| S021 | Chem service: undefined-stereo detection, declarations, escape labels, stereo category | loop | S020 | 0004 | draft |
+| S022 | Salt and solvent dictionary (seed + admin edits); salt-form detection and stoichiometry | loop | S020, S012 | 0003 | draft |
+| S023 | Registration service: compound, salt form, batch, IDs, idempotency key, concurrency constraints | loop | S021, S022 | 0002-0006 | draft |
+| S024 | Registration form by SMILES or molfile: flags, declarations, duplicate confirmation | loop | S023 | 0004, 0005 | draft |
+| S025 | Structure drawing (Ketcher) in the registration form | loop | S024 | 0001 | draft |
+| S026 | Compound and batch pages, list, exact and substructure search | loop | S023 | 0002 | draft |
+| S027 | Batch metadata edits with history; admin supersedes a batch | loop | S026 | 0005 | draft |
+| S030 | Bulk registration: upload SDF/CSV, validate, per-row preview | loop | S023 | 0007 | draft |
+| S031 | Bulk commit per row, safe retry, downloadable error report | loop | S030 | 0007 | draft |
+| S040 | Location tree with grid positions | loop | S012 | 0009 | draft |
+| S041 | Single container creation: barcode, state, amount, units | loop | S040, S023 | 0006, 0008 | draft |
+| S042 | Move, check out and check in, with event history | loop | S041 | 0008 | draft |
+| S043 | Adjust amount (negative warning) and dispose | loop | S041 | 0008 | draft |
+| S044 | Correct an event; reassign containers of a superseded batch | loop | S043, S027 | 0005, 0008 | draft |
+| S045 | Aliquot into child containers | loop | S043 | 0008 | draft |
+| S046 | Container CSV import with preview and per-row commit | loop | S041, S031 | 0007 | draft |
+| S047 | Container search by barcode, compound, batch and location | loop | S042 | 0008, 0009 | draft |
+| S050 | Experiment results: domain interview and split into slices | direct | S043 | | draft |

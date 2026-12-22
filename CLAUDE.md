@@ -3,26 +3,37 @@
 Learning-project LIMS: compound registration, container inventory, later experiment results.
 Use public or synthetic compounds only (e.g. ChEMBL). Never add proprietary data.
 
-## Stack (planned; confirm in the ADRs)
+## Stack (ADR 0001)
 
-- `apps/web`: Next.js, TypeScript, Better Auth (local + Google), Ketcher
-- `services/chem`: Python, FastAPI, RDKit. The only place structures are parsed or standardized
-- `db/migrations`: Postgres with the RDKit cartridge
-- Tests: Vitest, pytest, Playwright
+- `apps/web`: Next.js, TypeScript, Better Auth (local + Google), Ketcher, Kysely
+- `services/chem`: Python, FastAPI, RDKit (pinned). The only place structures are parsed, standardized or hashed
+- `db/migrations`: Postgres with the RDKit cartridge, plain SQL applied by dbmate
+- Tests: Vitest, pytest, Playwright. Mailpit catches email in development
 
 ## Commands (created in S001)
 
 - `pnpm check`: lint, typecheck, fast tests. Excludes acceptance tests
 - `pnpm test:acceptance`: tests in `tests/acceptance`
 
+## Domain (ADRs 0002-0009)
+
+- Compound (standardized parent) -> salt form -> batch -> container. Containers sit in a location tree.
+- Identity: RegistrationHash of the standardized parent, all layers. Tautomers and isotopes are distinct; charges are
+  neutralized. Stereo: absolute, relative, racemic and unknown are distinct compounds.
+- IDs: compound `FLM-000123`, batch `FLM-000123-001`, container barcode or `FLC-000001`. Gaps allowed, never reused.
+- Roles: viewer, chemist, inventory manager, admin (ADR 0010). New accounts need admin approval (ADR 0011).
+
 ## Invariants
 
 - Registration is idempotent. Concurrent identical submissions create one compound, enforced by a database constraint.
-- Keep the structure exactly as submitted alongside the standardized form.
-- Never silently discard or guess stereochemistry, salts, isotopes or charge. Flag them.
+- Keep the structure exactly as submitted alongside the standardized form. Non-standardizable structures are still
+  registered, and flagged.
+- Never silently discard or guess stereochemistry, salts, isotopes or charge. Flag them, or reject with a reason.
+- Never re-hash existing compounds. Store the RDKit and rules versions with each one.
 - Bulk rows succeed or fail individually, each with a stored reason.
-- Container changes append an event. Never overwrite history. Amounts always carry units.
-- Every endpoint checks authentication and role on the server.
+- Container changes append an event. Never overwrite history. Amounts always carry units and use exact decimals.
+  Negative amounts are allowed and flagged.
+- Every endpoint checks authentication and role on the server. Roles come from the database on every request.
 - Migrations are forward-only. Never edit a merged one.
 
 ## Code style
@@ -33,7 +44,7 @@ Use public or synthetic compounds only (e.g. ChEMBL). Never add proprietary data
 ## Workflow
 
 - Work comes from `docs/BACKLOG.md`. Specs are in `docs/specs/`, decisions in `docs/decisions/`.
-- Only Chris marks a slice `ready` or `done`, or merges a PR.
+- Only Chris marks a slice `ready` or `done`, accepts an ADR, or merges a PR.
 - Never weaken, skip or delete a test to get a pass. Don't use shell commands to edit files your role may not edit.
 - One slice, one branch, one PR.
 - If you can't finish, make the last line of your reply `BLOCKED: <reason>`. This releases the quality gate.
