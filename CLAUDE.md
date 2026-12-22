@@ -15,21 +15,24 @@ Use public or synthetic compounds only (e.g. ChEMBL). Never add proprietary data
 - `pnpm check`: lint, typecheck, fast tests. Excludes acceptance tests
 - `pnpm test:acceptance`: tests in `tests/acceptance`
 
-## Domain (ADRs 0002-0009)
+## Domain (ADRs 0002-0012)
 
 - Compound (standardized parent) -> salt form -> batch -> container. Containers sit in a location tree.
 - Identity: RegistrationHash of the standardized parent, all layers. Tautomers and isotopes are distinct; charges are
-  neutralized. Stereo: absolute, relative, racemic and unknown are distinct compounds.
+  neutralized. Stereo: absolute, relative, racemic, E/Z `mixture` and unknown are distinct compounds.
+- Uncertain matches show candidates and the user decides; there is no default. Admins repair wrong decisions by
+  moving batches or merging compounds (ADR 0012).
 - IDs: compound `FLM-000123`, batch `FLM-000123-001`, container barcode or `FLC-000001`. Gaps allowed, never reused.
 - Roles: viewer, chemist, inventory manager, admin (ADR 0010). New accounts need admin approval (ADR 0011).
 
 ## Invariants
 
 - Registration is idempotent. Concurrent identical submissions create one compound, enforced by a database constraint.
-- Keep the structure exactly as submitted alongside the standardized form. Non-standardizable structures are still
-  registered, and flagged.
+- Keep the structure exactly as submitted alongside the standardized form. Non-standardizable structures (R-groups,
+  query atoms, polymers) are still registered, and flagged. Any other failure is invalid with a reason.
 - Never silently discard or guess stereochemistry, salts, isotopes or charge. Flag them, or reject with a reason.
 - Never re-hash existing compounds. Store the RDKit and rules versions with each one.
+- v1 has one rules version: RDKit stays pinned, and the salt dictionary changes only by migration.
 - Bulk rows succeed or fail individually, each with a stored reason.
 - Container changes append an event. Never overwrite history. Amounts always carry units and use exact decimals.
   Negative amounts are allowed and flagged.

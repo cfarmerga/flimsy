@@ -20,12 +20,14 @@ A user may hold several roles. Admin includes every permission.
 | Check out, check in, adjust amount | | ✓ | ✓ | ✓ |
 | Move, dispose, import containers, correct events | | | ✓ | ✓ |
 | Edit the location tree | | | ✓ | ✓ |
-| Supersede batches, edit salt and solvent lists | | | | ✓ |
+| Supersede and move batches, merge and reopen compounds (ADR 0012) | | | | ✓ |
+| Edit the container solvent list (ADR 0008) | | | | ✓ |
 | Approve users, manage roles, deactivate users | | | | ✓ |
 
 - **Server-side only:** every server action and route handler checks authentication and the required permission
   before doing anything. Roles are read from the database on each request, never cached in the session, so a revoked
   role stops working on the next request.
+- **No one edits the salt dictionary in the app.** It changes only by migration (ADR 0003).
 - **Attribution:** every write records the acting user and time from the server-side session, never from the request
   body.
 - One permission check helper is used everywhere, and a test enumerates all server actions and route handlers to

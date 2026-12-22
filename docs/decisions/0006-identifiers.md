@@ -18,7 +18,8 @@ Compounds, batches and containers need IDs people can read, write on labels and 
 
 - Numbers are zero-padded to at least 6 (compound, container) or 3 (batch) digits and grow beyond that.
 - **Gaps are allowed.** A rolled-back registration skips a number.
-- IDs are never reused or changed, including for superseded batches and disposed containers.
+- IDs are never reused or changed, including for superseded or moved batches, merged compounds and disposed
+  containers. A moved batch gets a new ID under its new compound, and the old ID points to it (ADR 0012).
 - Internal primary keys are separate from these IDs.
 
 ## Alternatives considered
@@ -32,3 +33,4 @@ Compounds, batches and containers need IDs people can read, write on labels and 
 - If FLM-000124 fails validation after its number was taken, the next compound is FLM-000125.
 - The 1,000th batch of FLM-000123 is FLM-000123-1000.
 - A vendor tube with barcode `AB12345678` keeps that barcode; a tube without one gets `FLC-000042`.
+- Batch FLM-000123-002 moved to FLM-000456 becomes FLM-000456-001; FLM-000123-002 stays, superseded, and links to it.
