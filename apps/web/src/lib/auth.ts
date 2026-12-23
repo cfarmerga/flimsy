@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
 import { readConfig } from "./config";
 import { getDb } from "./db";
-import { PASSWORD_MAX } from "./input";
 import { hashPassword, verifyPassword } from "./password";
 import { sendVerificationLink } from "./verification";
 
@@ -50,10 +49,10 @@ const createAuth = () => {
       enabled: true,
       requireEmailVerification: true,
       autoSignIn: false,
-      // Better Auth counts UTF-16 units. lib/input.ts applies the real limits in code points; these only must not be
-      // stricter.
+      // Better Auth counts UTF-16 units, so lib/input.ts applies the real sign-up limits in code points and these are
+      // switched off. A maximum would also make sign-in answer PASSWORD_TOO_LONG instead of the usual 401.
       minPasswordLength: 1,
-      maxPasswordLength: PASSWORD_MAX * 2,
+      maxPasswordLength: Number.MAX_SAFE_INTEGER,
       password: { hash: hashPassword, verify: verifyPassword },
     },
     emailVerification: {

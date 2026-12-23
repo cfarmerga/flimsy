@@ -62,7 +62,20 @@ const ROUTES: Record<string, Handler> = {
   "POST /api/auth/sign-out": passThrough,
 };
 
+// The session token is what the HttpOnly cookie protects, so no response body hands it to scripts in the page. Better
+// Auth puts it at `token` (sign-in) and `session.token` (get-session); this covers every exposed route.
+const withoutToken = async (response: Response): Promise<Response> => {
+  if (!response.ok) return response;
+  const body = (await response.clone().json()) as { token?: unknown; session?: { token?: unknown } } | null;
+  if (!body) return response;
+  delete body.token;
+  delete body.session?.token;
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return Response.json(body, { status: response.status, headers });
+};
+
 export const handleAuth: Handler = async (request) => {
   const handler = ROUTES[`${request.method} ${new URL(request.url).pathname}`];
-  return handler ? handler(request) : notFound();
+  return handler ? withoutToken(await handler(request)) : notFound();
 };
