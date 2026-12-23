@@ -1,0 +1,58 @@
+# Local development services (ADR 0001). Ports are bound to localhost only.
+name: flimsy
+
+services:
+  postgres:
+    build: docker/postgres
+    environment:
+      POSTGRES_USER: flimsy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-flimsy-dev}
+      POSTGRES_DB: flimsy
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/_entrypoint.sh", "pg_isready", "-h", "localhost", "-U", "flimsy", "-d", "flimsy"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  migrate:
+    image: amacneil/dbmate:2.39.0
+    command: ["--wait", "up"]
+    environment:
+      DATABASE_URL: postgres://flimsy:${POSTGRES_PASSWORD:-flimsy-dev}@postgres:5432/flimsy?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /db/migrations
+      DBMATE_NO_DUMP_SCHEMA: "true"
+    volumes:
+      - ./db/migrations:/db/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  chem:
+    build: services/chem
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  postgres-data:

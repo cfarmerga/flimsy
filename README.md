@@ -31,6 +31,20 @@ Accept the folder trust prompt, then run `/agents` and `/hooks` to confirm the c
     pnpm exec playwright install chromium     # once, before the first acceptance run
     pnpm test:acceptance                      # Playwright, starts its own server on port 3100
 
+`pnpm check` also lints and tests the chem service with uv (`uv` must be installed; it fetches Python 3.12).
+
+Local services need Docker:
+
+    pnpm services:up      # build and start, wait until healthy, apply migrations
+    pnpm services:down    # stop (data stays in the postgres-data volume)
+
+| Service | Address | Notes |
+|---|---|---|
+| Postgres 18 + RDKit cartridge | localhost:5432 | user and database `flimsy`; password `flimsy-dev` unless `POSTGRES_PASSWORD` is set |
+| Chem service | http://localhost:8000/health | FastAPI and RDKit, pinned to the cartridge's RDKit version |
+| Mailpit | http://localhost:8025 | SMTP on localhost:1025 |
+| Migrations | `migrate` service | dbmate applies `db/migrations` on every `services:up`, then exits |
+
 ## Working rhythm
 
 1. Build S001-S003 directly in a normal session. The review loop needs a test runner first.
@@ -48,5 +62,5 @@ See docs/LEARNING.md for which feature to try when, and docs/SCHEDULES.md for un
 | implementer can't edit specs, acceptance tests, ADRs or `.claude/` | Hook (Edit/Write only) |
 | test-author, spec-writer and reviewers can only write in their own folders | Hook (Edit/Write only) |
 | Code changes must pass `pnpm check` before Claude stops | Hook, active once that script exists |
-| Shell commands don't bypass the folder rules | **Instruction only**; S003 adds a CI flag |
+| Shell commands don't bypass the folder rules | **Instruction only**, plus CI: a PR touching `docs/specs/`, `.claude/` or an existing acceptance test gets a warning and the `protected-paths` label |
 | Only you mark slices `ready` or merge | **Instruction only**; use branch protection on `main` |
