@@ -11,11 +11,12 @@
     "lint": "pnpm -r run lint && pnpm run lint:chem",
     "lint:chem": "uv run --project services/chem --frozen ruff check services/chem && uv run --project services/chem --frozen ruff format --check services/chem",
     "typecheck": "pnpm -r run typecheck && tsc --noEmit -p tests",
-    "test": "pnpm -r run test && pnpm run test:chem",
+    "test": "pnpm -r run test && pnpm run test:scripts && pnpm run test:chem",
     "test:chem": "uv run --project services/chem --frozen pytest services/chem -q",
     "test:acceptance": "playwright test",
     "services:up": "docker compose up --build --detach --wait",
-    "services:down": "docker compose down"
+    "services:down": "docker compose down",
+    "test:scripts": "node --test \"scripts/**/*.test.mts\""
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

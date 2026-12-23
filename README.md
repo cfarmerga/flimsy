@@ -62,5 +62,5 @@ See docs/LEARNING.md for which feature to try when, and docs/SCHEDULES.md for un
 | implementer can't edit specs, acceptance tests, ADRs or `.claude/` | Hook (Edit/Write only) |
 | test-author, spec-writer and reviewers can only write in their own folders | Hook (Edit/Write only) |
 | Code changes must pass `pnpm check` before Claude stops | Hook, active once that script exists |
-| Shell commands don't bypass the folder rules | **Instruction only**; S003 adds a CI flag |
+| Shell commands don't bypass the folder rules | **Instruction only**, plus CI: a PR touching `docs/specs/`, `.claude/` or an existing acceptance test gets a warning and the `protected-paths` label |
 | Only you mark slices `ready` or merge | **Instruction only**; use branch protection on `main` |
