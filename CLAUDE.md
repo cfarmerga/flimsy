@@ -13,7 +13,11 @@ Use public or synthetic compounds only (e.g. ChEMBL). Never add proprietary data
 ## Commands (created in S001)
 
 - `pnpm check`: lint, typecheck, fast tests. Excludes acceptance tests
-- `pnpm test:acceptance`: tests in `tests/acceptance`
+- `pnpm test:acceptance`: builds the web app, then runs `tests/acceptance` with Playwright against three
+  `next start` servers (3100 default, 3101 short verification TTL, 3102 unreachable SMTP), one worker. Needs
+  `pnpm services:up` first; each test empties the database and Mailpit. `playwright test` alone uses a stale build
+- Env vars: README "Configuration". `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and `DATABASE_URL` are required when
+  `NODE_ENV=production`
 - `pnpm dev`: the web app on http://localhost:3000
 - `pnpm services:up` / `services:down`: Postgres, chem service, Mailpit and migrations in Docker Compose
 - RDKit is pinned in two places that must match: `services/chem/pyproject.toml` and `docker/postgres/Dockerfile`

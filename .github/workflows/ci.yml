@@ -41,6 +41,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Start Postgres and Mailpit, apply migrations
+        run: pnpm services:up
       - run: pnpm test:acceptance
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -49,7 +51,15 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            tests/.server-logs/
+          include-hidden-files: true
           retention-days: 7
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop services
+        if: always()
+        run: docker compose down --volumes
 
   services:
     name: Docker Compose services
