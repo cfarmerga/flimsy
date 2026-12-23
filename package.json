@@ -14,7 +14,7 @@
     "test": "pnpm -r run test && pnpm run test:scripts && pnpm run test:chem",
     "test:chem": "uv run --project services/chem --frozen pytest services/chem -q",
     "test:acceptance": "playwright test",
-    "services:up": "docker compose up --build --detach --wait",
+    "services:up": "docker compose up --build --detach --wait postgres chem mailpit && docker compose run --rm migrate",
     "services:down": "docker compose down",
     "test:scripts": "node --test \"scripts/**/*.test.mts\""
   },
