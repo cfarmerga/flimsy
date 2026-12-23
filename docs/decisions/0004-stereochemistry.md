@@ -95,7 +95,8 @@ the user, who decides, with no default.
    compound keeps its own `peak` value, or gets a new `isomer:<sequence>` value. No reason is required; the choice and
    the candidates shown are stored with the batch as `near_match_decision`. If the candidates have changed by the time
    it is saved, it is refused and shown again. When a candidate is chosen, the server checks again that the
-   submission's hash, ignoring the escape value, equals the candidate's.
+   submission's hash, ignoring the escape value, equals the candidate's, except for a candidate shown in place of a
+   merged compound (ADR 0012).
 3. **Stereo siblings** (same stereo-free SMILES, ADR 0002) that are neither of the above, such as a racemate, an
    `unknown` form, a `mixture` compound or another configuration, are listed for information and block nothing.
 
@@ -103,7 +104,8 @@ Inserts and decisions take the matching lock in ADR 0002, which re-runs this mat
 
 **Peaks of one separation stay apart:** a batch carrying separation S and peak n is refused, `peak_conflict`, on any
 compound that already has a batch from S with a different peak, whatever route led there (certain match, candidate
-choice, `row:n` target or `isomer` value). Each candidate is shown with the separations and peaks of its batches.
+choice, `row:n` target, `isomer` value, or a move or merge, ADR 0012). Each candidate is shown with the separations
+and peaks of its batches.
 
 **V2000 chiral flag:** wedges are read as absolute, and the V2000 chiral flag is not used for identity. A V2000
 molfile with defined stereocentres and chiral flag 0 (common in vendor and ChEMBL files, and sometimes meaning a
@@ -112,9 +114,9 @@ whole-molecule `racemic` or `single isomer, unknown configuration` declaration o
 a declaration for these rows.
 
 **Configuration established later:** when an X-ray or other evidence shows which isomer a compound is (`peak:17:1` is
-(R)), the compound is not superseded and no link redirects later submissions. The batches concerned are corrected
-(ADR 0005): marked `superseded` with a link to a new batch of the correct compound. Linking or merging compounds is
-designed with the merge slice (OPEN.md #4).
+(R)), an admin merges it into the correct compound, or moves only the batches concerned (ADR 0012). No link
+redirects later submissions: a later match on the merged compound is uncertain, and the user is shown the compound it
+was merged into as a candidate.
 
 **Axial chirality:** if the pinned RDKit perceives atropisomer stereo, that perception is used and the check below is
 dropped. If it doesn't, a substructure check raises `possible_axial_stereo` on a biaryl bond with three or four ortho
@@ -146,15 +148,14 @@ gets one hash however its stereo groups are drawn, and category `achiral`.
   become a new compound.
 - **Supersede compounds when their configuration is established**, with later submissions following the link: a
   superseded compound could become the only candidate and pull an unrelated submission onto one configuration.
-  Batch correction covers v1; compound links wait for the merge slice.
+  Merging (ADR 0012) keeps the user's decision instead.
 - **Defaults for uncertain matches** (add to the only candidate): every version reviewed had cases that merged
   opposite enantiomers or different peaks. The user decides instead, and wrong choices are repaired by moving the
-  batch (OPEN.md #5).
+  batch or merging compounds (ADR 0012).
 - **Drop the `peak` kind and use `isomer` for separations**: a later batch from one peak would face two candidates and
   could never match on the full hash.
 - **Whole-molecule `racemic` with one undefined element beside defined ones**: the AND group's relative configuration
   would have to be invented.
-- **Merge compounds when configuration is assigned**: needs merge tooling; batch correction is enough for v1.
 
 ## Consequences
 
@@ -173,8 +174,8 @@ gets one hash however its stereo groups are drawn, and category `achiral`.
 - Peak 1 and peak 2 of separation 17 are two compounds, `peak:17:1` and `peak:17:2`, with no prompt between them.
   A later batch from peak 1 of separation 17 lands on `peak:17:1`. Peak 1 of separation 18 is shown `peak:17:1`,
   `peak:17:2` and any OR compounds as candidates; the chemist chooses one, or a new compound `peak:18:1`.
-- When an X-ray shows `peak:17:1` is (R), its batches are corrected to batches of the (R) compound. `peak:17:1` stays
-  as it is, and is still shown as a candidate to later OR drawings and peaks.
+- When an X-ray shows `peak:17:1` is (R), an admin merges it into the (R) compound. A later batch from peak 1 of
+  separation 17, or an OR drawing that would have matched `peak:17:1`, is shown the (R) compound as a candidate.
 - Citral declared `unknown` is not matched to citral registered as an E/Z `mixture`; it is listed as a sibling.
 - Meso-tartaric acid `O=C(O)[C@H](O)[C@@H](O)C(=O)O`, drawn plain, with `|&1:2,4|` or with `|o1:2,4|`, is one
   compound, category `achiral`, flagged `stereo_simplified` where groups were dropped.

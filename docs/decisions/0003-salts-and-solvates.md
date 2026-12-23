@@ -17,9 +17,11 @@ and some counterions (choline, lysine) are also substances in their own right.
 two flags, `can_be_parent` and `nominal_ratio_unknown`. The kind is one of: an ion (metal cations, quaternary
 cations, hydroxide), with its charge; an acid, with its number of acidic protons (HCl 1, sulfuric acid 2); a base,
 with its number of basic sites (ammonia 1); or a neutral solvent. An entry that also forms salts (pyridine,
-triethylamine, acetic acid) is an acid or a base, never a solvent. The
-seed list is in `tests/fixtures` and the first migration; the chem service reads the dictionary from the database
-(ADR 0002). It starts from the common pharmaceutical salts (Stahl and Wermuth) plus common solvents.
+triethylamine, acetic acid) is an acid or a base, never a solvent. The seed list is in `tests/fixtures` and the first
+migration; the chem service reads the dictionary from the database (ADR 0002). It has about 40 entries: about 30 of
+the most common pharmaceutical counterions (Stahl and Wermuth), including the `can_be_parent` bases and TFA, and
+about 10 crystal solvents. It is drafted in S022 and reviewed by Chris. The list of solvents for solutions in
+containers (ADR 0008) is a separate list of names, not part of this dictionary.
 
 - `can_be_parent` is set for L-lysine, L-arginine, glycine, choline, meglumine, tromethamine, ethanolamine and
   diethanolamine.
@@ -37,8 +39,8 @@ seed list is in `tests/fixtures` and the first migration; the chem service reads
   is a new version in the same lineage. A change of structure, stereo or charge starts a new lineage, and the old one
   is retired. Salt-form components reference the lineage.
 - **Changes only by migration in v1:** there is no admin editing screen. A change that can change a parent (adding or
-  retiring an entry, a new lineage, `can_be_parent`) is a new `rules_version` (ADR 0002), and so waits for the merge
-  slice. Name corrections don't change the `rules_version`.
+  retiring an entry, a new lineage, `can_be_parent`) is a new `rules_version` (ADR 0002), and so waits for re-keying
+  to be designed. Name corrections don't change the `rules_version`.
 
 **Detection:** after cleanup, each fragment is compared with the dictionary, with stereo kept:
 
@@ -194,4 +196,4 @@ because stripping would lose it.
   a known limit.
 - Known limit: which fragment is the parent is set by dictionary policy, not chemistry. A counterion missing from the
   dictionary makes `multi_component` compounds that would collide with the free parent once the counterion is added,
-  which is why dictionary changes wait for the merge slice (ADR 0002).
+  which is why dictionary changes wait for re-keying (ADR 0002).

@@ -40,13 +40,14 @@ compound is shown as `new batch of row n`.
 **Near matches:** checked against existing compounds and against earlier rows in the file, with the same rules as
 single registration (ADRs 0002, 0004, 0005).
 
-- A row with an uncertain match (a possible tautomer, an OR-only row, a single atropisomer, or a peak from a new
-  separation) gets status `needs decision` and is shown as `possible tautomer of` or `possible isomer of`, with its
-  candidates (`FLM-...` or `row n`). It is never committed by default.
+- A row with an uncertain match (a possible tautomer, an OR-only row, a single atropisomer, a peak from a new
+  separation, or a match on a merged compound, ADR 0012) gets status `needs decision` and is shown as `possible
+  tautomer of` or `possible isomer of`, with its candidates (`FLM-...` or `row n`). It is never committed by default.
 - The user decides each such row in the preview, or in the file: a `target_compound` column naming an existing
   compound (`FLM-000123`) or an earlier row (`row:12`), or a `new_compound` column set to `yes`. An optional
   `decision_note` column is stored with the decision. Rows still undecided at commit are skipped and reported.
-- A `target_compound` that isn't one of the row's candidates makes the row `invalid`, reason `target_not_candidate`.
+- A `target_compound` that isn't one of the row's candidates makes the row `invalid`, reason `target_not_candidate`;
+  one that names a merged compound gives `compound_merged`, naming the compound it was merged into (ADR 0012).
   If the candidates change between preview and commit, the row fails with `preview_stale` (ADR 0002).
 - Other stereo and isotope siblings are shown for information only.
 - Commit takes the matching lock (ADR 0002) for every row that inserts a compound or carries a decision.
@@ -59,12 +60,13 @@ row with an OR group they give the row its `peak` value (ADR 0004); on any other
 with that reason; a timeout can be validated again.
 
 **Unknown fragments:** a row with `unknown_fragment` (ADR 0003) is `invalid`, reason `unknown_fragment`, unless its
-`multi_component` column is set to confirm it. There is no held state: a row that becomes valid after a dictionary
-change is uploaded again and validated under the new rules version.
+`multi_component` column is set to confirm it. There is no held state: the row is corrected and uploaded again.
+(Dictionary changes wait for re-keying, ADR 0002.)
 
 **Rules version:** each row's validation stores the `rules_version` it used. Commit checks at the start that it is
-still active, and refuses the file otherwise, asking for it to be validated again. A row that still meets a cutover
-during commit fails with `stale_rules_version` (ADR 0002).
+still the current one, and refuses the file otherwise, asking for it to be validated again. A row whose version
+doesn't match at insert fails with `stale_rules_version` (ADR 0002). v1 has one rules version, so this only guards a
+later re-keying.
 
 **Batch columns:** batch stoichiometry with its method, batch formula weight and optical rotation (ADR 0005) are
 optional columns. Method `assumed` must be given per row; it is never a file default.

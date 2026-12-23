@@ -41,9 +41,10 @@ Virtual compounds (no physical material) are out of scope.
   - Bulk: add the batch to the existing compound automatically; the preview marks the row `new batch of existing
     compound` before commit.
 - **Uncertain match** (a possible tautomer, ADR 0002; an OR-only submission, a single atropisomer or a peak from a new
-  separation, ADR 0004): show every candidate with its structure, stereo, salt forms and number of batches. The user
-  chooses "add as a new batch of" one candidate, "register a new compound", or goes back. There is no default and no
-  reason is required. The choice and the candidates shown are stored with the batch (`near_match_decision`). In bulk
+  separation, ADR 0004; a match on a merged compound, ADR 0012): show every candidate with its structure, stereo,
+  salt forms and number of batches. The user chooses "add as a new batch of" one candidate, "register a new
+  compound" (unless a merged compound holds the exact key, ADR 0012), or goes back. There is no default and no reason
+  is required. The choice and the candidates shown are stored with the batch (`near_match_decision`). In bulk
   the row waits for a decision (ADR 0007).
 - Stereo and isotope siblings that are certainly different are listed for information and block nothing.
 - A chosen compound must be one of the candidates shown; otherwise the choice is refused, `target_not_candidate`.
@@ -57,13 +58,14 @@ Concurrent identical structures are resolved by the unique constraints on compou
 **Edits:** chemists edit metadata on their own batches, admins on any. Each edit appends a history entry (who, when,
 field, old value, new value, reason). Nothing is overwritten without history.
 
-**Corrections:** a batch registered against the wrong structure or salt form is never moved. An admin marks it
+**Corrections:** a batch registered against the wrong structure or salt form keeps its ID. An admin marks it
 `superseded` with a reason and a link to a newly registered, correct batch. Its containers move to the new batch
-through container events (ADR 0008).
+through container events (ADR 0008). A batch under the wrong compound, from a wrong near-match decision, is moved in
+one step by an admin (ADR 0012), which supersedes it the same way.
 
 **Configuration learned later:** when evidence shows which isomer a batch is (an X-ray of a separation peak, or of
-one batch of an `unknown` compound), that batch is corrected as above: marked `superseded` with a link to a new batch
-of the correct compound. Compounds themselves are never superseded or linked in v1 (ADR 0004).
+one batch of an `unknown` compound), an admin moves that batch to the correct compound, or merges the whole compound
+into it (ADRs 0004, 0012). Compounds are never superseded.
 
 ## Alternatives considered
 
