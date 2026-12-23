@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  acceptance:
+    name: Acceptance tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:acceptance
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  services:
+    name: Docker Compose services
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start, wait until healthy
+        run: docker compose up --build --detach --wait postgres chem mailpit
+      - name: Apply migrations
+        run: docker compose run --rm migrate
+      - name: Chem service and cartridge use the same RDKit
+        run: |
+          chem=$(curl -fsS http://localhost:8000/health | jq -r .rdkit_version)
+          cartridge=$(docker compose exec -T postgres /usr/local/bin/_entrypoint.sh \
+            psql -h /var/run/postgresql -U flimsy -d flimsy -tAc "SELECT rdkit_toolkit_version()")
+          echo "chem service: $chem, cartridge: $cartridge"
+          test -n "$chem" && test "$chem" = "$cartridge"
+      - name: Cartridge parses a structure
+        run: |
+          docker compose exec -T postgres /usr/local/bin/_entrypoint.sh \
+            psql -h /var/run/postgresql -U flimsy -d flimsy -v ON_ERROR_STOP=1 -tAc \
+            "SELECT mol_to_smiles('OC(=O)c1ccccc1O'::mol)"
+      - name: Mailpit is up
+        run: curl -fsS http://localhost:8025/readyz
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes
+
+  protected-paths:
+    name: Flag protected paths
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - id: scan
+        run: node scripts/flag-protected-paths.mts "origin/${{ github.base_ref }}"
+      - name: Label the pull request
+        if: steps.scan.outputs.flagged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create protected-paths --color D93F0B --force \
+            --description "Changes specs, .claude/ or existing acceptance tests" || true
+          gh pr edit "${{ github.event.pull_request.number }}" --add-label protected-paths \
+            || echo "::warning::Could not add the protected-paths label"
