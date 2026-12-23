@@ -1,0 +1,31 @@
+[project]
+name = "flimsy-chem"
+version = "0.1.0"
+description = "Flimsy chem service: the only place structures are parsed, standardized or hashed (ADR 0001)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.120",
+    "uvicorn>=0.38",
+    # Pinned: must match the cartridge in docker/postgres/Dockerfile (ADRs 0001, 0002).
+    "rdkit==2026.9.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=9", "httpx2", "ruff>=0.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flimsy_chem"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
