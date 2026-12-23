@@ -1,7 +1,12 @@
+import { Suspense } from "react";
+import { HomeContent } from "./home-content";
+
 const Home = () => (
   <main className="home">
     <h1>Flimsy</h1>
-    <p>Compound registration and container inventory. Nothing to register yet: sign-in arrives in S010.</p>
+    <Suspense>
+      <HomeContent />
+    </Suspense>
   </main>
 );
 

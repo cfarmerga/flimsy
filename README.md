@@ -26,10 +26,11 @@ Accept the folder trust prompt, then run `/agents` and `/hooks` to confirm the c
 ## Running the app
 
     pnpm install
+    pnpm services:up                          # the app needs Postgres and Mailpit
     pnpm dev                                  # http://localhost:3000
     pnpm check                                # lint, typecheck, unit tests
     pnpm exec playwright install chromium     # once, before the first acceptance run
-    pnpm test:acceptance                      # Playwright, starts its own server on port 3100
+    pnpm test:acceptance                      # builds the app, then Playwright starts it on ports 3100-3102
 
 `pnpm check` also lints and tests the chem service with uv (`uv` must be installed; it fetches Python 3.12).
 
@@ -44,6 +45,23 @@ Local services need Docker:
 | Chem service | http://localhost:8000/health | FastAPI and RDKit, pinned to the cartridge's RDKit version |
 | Mailpit | http://localhost:8025 | SMTP on localhost:1025 |
 | Migrations | `migrate` service | dbmate applies `db/migrations` on every `services:up`, then exits |
+
+## Configuration
+
+The web app reads these from the environment. `pnpm dev` needs none of them; where `NODE_ENV` is `production`
+(`next start`), the first three must be set.
+
+| Variable | Development default | Meaning |
+|---|---|---|
+| `BETTER_AUTH_URL` | `http://localhost:3000` | The app's address: used in emailed links and for the `Origin` check; `https` makes cookies `Secure` |
+| `BETTER_AUTH_SECRET` | a fixed, public value | Signs session cookies. Use a long random value anywhere shared |
+| `DATABASE_URL` | the Compose database | Postgres connection string |
+| `SMTP_HOST`, `SMTP_PORT` | `localhost`, `1025` | Mail server, without TLS or authentication (Mailpit) |
+| `FLIMSY_MAIL_FROM` | `Flimsy <no-reply@flimsy.localhost>` | Sender of emails |
+| `FLIMSY_VERIFY_TTL_SECONDS` | `86400` | Lifetime of email verification links |
+
+Accounts created through sign-up stay `pending` until the approval queue arrives (S012). Nothing may be deployed
+before S010b: sign-up reveals which emails have accounts, and nothing is rate-limited.
 
 ## Working rhythm
 
