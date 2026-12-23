@@ -8,9 +8,9 @@ Direct slices are built in a normal session. Loop slices use `/draft-spec`, then
 | S001 | pnpm workspace, Next.js app, Vitest, `check` and `test:acceptance` scripts | direct | ADR 0001 accepted | 0001 | draft |
 | S002 | Docker Compose: Postgres + RDKit cartridge, chem service skeleton, Mailpit, health checks, dbmate migrations | direct | S001 | 0001 | draft |
 | S003 | CI runs all checks; flags PRs touching specs, `.claude/`, or existing acceptance tests | direct | S002 | | draft |
-| S010 | Local sign-up, email verification, sign-in, sign-out; new accounts are pending | loop | S003 | 0011 | draft |
+| S010 | Local sign-up, email verification, sign-in, sign-out, password rules, rate limiting, sessions; new accounts are pending | loop | S003 | 0011 | draft |
 | S011 | Google sign-in and linking to a verified local account | loop | S010 | 0011 | draft |
-| S012 | First admin seed, user approval, roles, deactivation, server-side permission checks | loop | S010 | 0010, 0011 | draft |
+| S012 | First admin claim, approval and rejection, roles, deactivation and reactivation, last-admin guard, admin password reset, server-side permission checks | loop | S010 | 0010, 0011 | draft |
 | S020 | Chem service: parse, standardize parent, change flags, hash layers, classified non-standardizable structures | loop | S003 | 0002 | draft |
 | S021 | Chem service: undefined-stereo detection, declarations, escape labels, stereo category, chiral separation records | loop | S020 | 0004 | draft |
 | S022 | Salt and solvent dictionary (seed migration, read from the database); salt-form detection and stoichiometry | loop | S020 | 0003 | draft |

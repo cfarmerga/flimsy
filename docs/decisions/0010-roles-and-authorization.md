@@ -22,12 +22,15 @@ A user may hold several roles. Admin includes every permission.
 | Edit the location tree | | | ✓ | ✓ |
 | Supersede and move batches, merge and reopen compounds (ADR 0012) | | | | ✓ |
 | Edit the container solvent list (ADR 0008) | | | | ✓ |
-| Approve users, manage roles, deactivate users | | | | ✓ |
+| Approve and reject users, manage roles, deactivate and reactivate users, set temporary passwords (ADR 0011) | | | | ✓ |
 
 - **Server-side only:** every server action and route handler checks authentication and the required permission
   before doing anything. Roles are read from the database on each request, never cached in the session, so a revoked
   role stops working on the next request.
 - **No one edits the salt dictionary in the app.** It changes only by migration (ADR 0003).
+- **Pending, rejected and deactivated accounts have no permissions** (ADR 0011). The permission check also
+  checks that the account is `active`, and that no forced password change is outstanding.
+- **Role changes are recorded** with the acting admin and time, and never overwritten.
 - **Attribution:** every write records the acting user and time from the server-side session, never from the request
   body.
 - One permission check helper is used everywhere, and a test enumerates all server actions and route handlers to
