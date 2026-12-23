@@ -14,6 +14,7 @@ Use public or synthetic compounds only (e.g. ChEMBL). Never add proprietary data
 
 - `pnpm check`: lint, typecheck, fast tests. Excludes acceptance tests
 - `pnpm test:acceptance`: tests in `tests/acceptance`
+- `pnpm dev`: the web app on http://localhost:3000
 
 ## Domain (ADRs 0002-0009)
 

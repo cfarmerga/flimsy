@@ -23,6 +23,14 @@ Accept the folder trust prompt, then run `/agents` and `/hooks` to confirm the c
 > When we finish, write one ADR per decision from docs/decisions/TEMPLATE.md and propose changes to
 > CLAUDE.md and the backlog.
 
+## Running the app
+
+    pnpm install
+    pnpm dev                                  # http://localhost:3000
+    pnpm check                                # lint, typecheck, unit tests
+    pnpm exec playwright install chromium     # once, before the first acceptance run
+    pnpm test:acceptance                      # Playwright, starts its own server on port 3100
+
 ## Working rhythm
 
 1. Build S001-S003 directly in a normal session. The review loop needs a test runner first.

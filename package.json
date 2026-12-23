@@ -1,0 +1,21 @@
+{
+  "name": "flimsy",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck && tsc --noEmit -p tests",
+    "test": "pnpm -r run test",
+    "test:acceptance": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
