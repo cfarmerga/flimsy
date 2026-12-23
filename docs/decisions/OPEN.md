@@ -1,6 +1,6 @@
 # Open decisions
 
-The decisions so far are ADRs 0001-0012. ADRs 0002-0005 and 0007 are accepted; accept or revise the rest before
+The decisions so far are ADRs 0001-0012. ADRs 0001-0005 and 0007 are accepted; accept or revise the rest before
 S010. Decided in ADRs since the last review: the cartridge image (0001), the seed lists (0003, 0008), moving batches
 and merging compounds (0012), and deferring re-keying with a single rules version (0002).
 
