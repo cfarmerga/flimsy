@@ -12,3 +12,5 @@ __pycache__/
 .claude/settings.local.json
 .claude/agent-memory-local/
 .claude/worktrees/
+.ruff_cache/
+.pytest_cache/

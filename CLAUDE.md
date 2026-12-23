@@ -14,6 +14,9 @@ Use public or synthetic compounds only (e.g. ChEMBL). Never add proprietary data
 
 - `pnpm check`: lint, typecheck, fast tests. Excludes acceptance tests
 - `pnpm test:acceptance`: tests in `tests/acceptance`
+- `pnpm dev`: the web app on http://localhost:3000
+- `pnpm services:up` / `services:down`: Postgres, chem service, Mailpit and migrations in Docker Compose
+- RDKit is pinned in two places that must match: `services/chem/pyproject.toml` and `docker/postgres/Dockerfile`
 
 ## Domain (ADRs 0002-0009)
 
