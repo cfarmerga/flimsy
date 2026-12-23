@@ -30,7 +30,8 @@ People sign in with email and password or with Google. Access must be controlled
   for a local account. This ends the user's sessions, and the user must choose a new password at their next sign-in
   before doing anything else.
 - **Passwords:** at least 12 characters, no composition rules (NIST SP 800-63B). Sign-in is rate-limited per IP and
-  per email.
+  per email. Sign-up and resending the verification email are also rate-limited per IP and per address, so the app
+  can't be used to flood someone's inbox. Thresholds are in the S010b spec.
 - **Sessions** last 7 days and are extended on use. Signing out ends only the current session.
 - **Deactivation:** users are deactivated, never deleted, because history refers to them. Deactivation ends their
   sessions immediately. An admin can reactivate a user, who keeps their previous roles.
